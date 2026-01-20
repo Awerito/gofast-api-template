@@ -1,0 +1,307 @@
+basePath: /
+definitions:
+  handlers.ErrorResponse:
+    properties:
+      error:
+        example: error message
+        type: string
+    type: object
+  handlers.HealthcheckResponse:
+    properties:
+      env:
+        example: dev
+        type: string
+      status:
+        example: ok
+        type: string
+      version:
+        example: v1.0.0
+        type: string
+    type: object
+  models.TokenResponse:
+    properties:
+      access_token:
+        type: string
+      token_type:
+        type: string
+    type: object
+  models.User:
+    properties:
+      disabled:
+        type: boolean
+      email:
+        type: string
+      id:
+        type: string
+      scopes:
+        items:
+          type: string
+        type: array
+      username:
+        type: string
+    type: object
+  models.UserCreate:
+    properties:
+      email:
+        type: string
+      password:
+        minLength: 4
+        type: string
+      scopes:
+        items:
+          type: string
+        type: array
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  models.UserUpdate:
+    properties:
+      disabled:
+        type: boolean
+      email:
+        type: string
+      password:
+        type: string
+      scopes:
+        items:
+          type: string
+        type: array
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@example.com
+    name: API Support
+  description: A Go API template with authentication and scopes, inspired by FastAPI
+  title: GoFast API
+  version: v1.0.0
+paths:
+  /:
+    get:
+      description: Returns the API status, version, and environment
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handlers.HealthcheckResponse'
+      summary: Health check endpoint
+      tags:
+      - Health
+  /token:
+    post:
+      consumes:
+      - application/x-www-form-urlencoded
+      description: Authenticate with username and password to receive a JWT token
+      parameters:
+      - description: Username
+        in: formData
+        name: username
+        required: true
+        type: string
+      - description: Password
+        in: formData
+        name: password
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.TokenResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      summary: Login to get access token
+      tags:
+      - Authentication
+  /user/:
+    post:
+      consumes:
+      - application/json
+      description: Create a new user (requires user.create scope)
+      parameters:
+      - description: User data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.UserCreate'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.User'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      security:
+      - OAuth2Password: []
+      summary: Create a new user
+      tags:
+      - Users
+  /user/{name}:
+    delete:
+      description: Delete a user (requires user.delete scope)
+      parameters:
+      - description: Username
+        in: path
+        name: name
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      security:
+      - OAuth2Password: []
+      summary: Delete a user
+      tags:
+      - Users
+    get:
+      description: Get user details (requires user.me scope)
+      parameters:
+      - description: Username
+        in: path
+        name: name
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.User'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      security:
+      - OAuth2Password: []
+      summary: Get a user by username
+      tags:
+      - Users
+    put:
+      consumes:
+      - application/json
+      description: Update user details (requires user.update scope)
+      parameters:
+      - description: Username
+        in: path
+        name: name
+        required: true
+        type: string
+      - description: Fields to update
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.UserUpdate'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.User'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      security:
+      - OAuth2Password: []
+      summary: Update a user
+      tags:
+      - Users
+  /users/:
+    get:
+      description: Get all users (requires user.all scope)
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.User'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/handlers.ErrorResponse'
+      security:
+      - OAuth2Password: []
+      summary: List all users
+      tags:
+      - Users
+securityDefinitions:
+  OAuth2Password:
+    flow: password
+    scopes:
+      admin: Complete access to the API
+      user.all: All users
+      user.create: Create a new user
+      user.delete: Delete a user
+      user.me: The current user
+      user.update: Update a user
+    tokenUrl: /token
+    type: oauth2
+swagger: "2.0"

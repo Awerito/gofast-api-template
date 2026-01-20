@@ -1,0 +1,12 @@
+.git
+.gitignore
+.env
+.env.local
+sample.env
+*.md
+Dockerfile
+.dockerignore
+.idea/
+.vscode/
+tmp/
+sanity/
